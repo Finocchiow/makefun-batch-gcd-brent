@@ -16,9 +16,10 @@ Method, in the order the constants were benchmarked:
    the whole input range and the strong pseudoprimes planted in it.
 3. Exact integer square root splits prime squares instantly.
 4. Pollard's rho with Brent's cycle search and a batched gcd every
-   128 steps splits what is left. Seeds are deterministic (start 2,
-   polynomial x^2 + c with c rising from 1 on failure), so repeated
-   runs write identical bytes.
+   128 steps splits what is left; a batch gcd of n backtracks step
+   by step to isolate the factor. Seeds are deterministic
+   (polynomial x^2 + c, start 1 + c, c rising from 1 on failure or
+   past a 2^22 cycle bound), so repeated runs write identical bytes.
 
 Reads the single case file in /input and writes /output/<id>.out.
 With no /input directory it reads stdin and prints, which is how the
@@ -98,11 +99,11 @@ def brent(n):
         return 2
     c = 1
     while True:
-        y = 2
+        y = 1 + c
         r = 1
         q = 1
         g = 1
-        while g == 1:
+        while g == 1 and r <= 1 << 22:
             x = y
             for _ in range(r):
                 y = (y * y + c) % n
@@ -124,7 +125,7 @@ def brent(n):
             while g == 1:
                 ys = (ys * ys + c) % n
                 g = gcd(x - ys, n)
-        if g != n:
+        if 1 < g < n:
             return g
         c += 1
 
